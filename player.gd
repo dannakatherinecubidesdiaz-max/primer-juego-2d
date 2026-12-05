@@ -70,8 +70,11 @@ func show_exit_locked_message() -> void:
 	_show_message("Necesitas la llave para salir.", 2.5)
 
 
-func try_exit() -> void:
+func try_exit(exit_conditions_validated: bool) -> void:
 	if level_completed:
+		return
+	if not exit_conditions_validated:
+		print("Victoria ignorada: Salida no validó cruce de Puerta y llegada a Meta.")
 		return
 	if not has_key:
 		print("Salida bloqueada: el jugador no tiene la llave.")
