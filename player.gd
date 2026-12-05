@@ -7,6 +7,7 @@ var keys_collected: int = 0
 var has_key: bool = false
 var level_completed: bool = false
 var is_disguised: bool = false
+var last_exit_blocker_id: int = 0
 
 @onready var message_panel: PanelContainer = $HUD/MessagePanel
 @onready var message_label: Label = $HUD/MessagePanel/Message
@@ -33,6 +34,23 @@ func _physics_process(_delta: float) -> void:
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	velocity = input_dir * speed
 	move_and_slide()
+	_log_exit_blocker()
+
+
+func _log_exit_blocker() -> void:
+	if not has_key or global_position.x < 750.0 or global_position.y < 740.0:
+		last_exit_blocker_id = 0
+		return
+	if get_slide_collision_count() == 0:
+		last_exit_blocker_id = 0
+		return
+	var collider := get_slide_collision(0).get_collider() as Node
+	if collider == null:
+		return
+	var collider_id := collider.get_instance_id()
+	if collider_id != last_exit_blocker_id:
+		print("Jugador con llave bloqueado en la salida por: ", collider.get_path(), "; posición=", global_position)
+		last_exit_blocker_id = collider_id
 
 
 func collect_key() -> void:
@@ -40,10 +58,9 @@ func collect_key() -> void:
 		return
 
 	has_key = true
-	key_collected.emit()
 	keys_collected += 1
-	print("Llave recogida: has_key=", has_key)
-	print("Llaves recogidas: ", keys_collected)
+	print("Llave recogida: has_key=", has_key, " keys_collected=", keys_collected)
+	key_collected.emit()
 	_show_message("¡Felicidades! Has conseguido la llave.", 4.0)
 
 
