@@ -118,7 +118,7 @@ size = Vector2(252, 18)
 size = Vector2(234.75, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_meta_salida"]
-size = Vector2(23, 71)
+size = Vector2(220, 14)
 
 [node name="Nivel 1" type="Node2D" unique_id=1581295352]
 script = ExtResource("3_dungeon_visuals")
@@ -588,7 +588,7 @@ position = Vector2(917, 800)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/DetectorBloqueo" unique_id=1863946351]
-position = Vector2(-2, -1)
+position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_detector_salida")
 
 [node name="Meta" type="Area2D" parent="Salida" unique_id=1947393863]
@@ -596,5 +596,5 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
-position = Vector2(157, -351)
+position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_meta_salida")
