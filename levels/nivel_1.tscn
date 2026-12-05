@@ -565,7 +565,7 @@ position = Vector2(120, 346)
 position = Vector2(-1, 1)
 
 [node name="Llave" parent="." unique_id=972205450 instance=ExtResource("2_a4vci")]
-position = Vector2(876, 653)
+position = Vector2(855, 678)
 
 [node name="Salida" type="Node2D" parent="." unique_id=2075097164]
 script = ExtResource("6_salida_nivel")
@@ -574,14 +574,13 @@ script = ExtResource("6_salida_nivel")
 position = Vector2(917, 800)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Puerta" unique_id=1995796854]
-position = Vector2(161, -306)
 shape = SubResource("RectangleShape2D_puerta_salida")
 
 [node name="ColorRect" type="ColorRect" parent="Salida/Puerta" unique_id=1102713689]
-offset_left = -115.0
-offset_top = -76.0
-offset_right = 137.0
-offset_bottom = -58.0
+offset_left = -126.0
+offset_top = -9.0
+offset_right = 126.0
+offset_bottom = 9.0
 color = Color(0.22, 0.18, 0.14, 1)
 
 [node name="DetectorBloqueo" type="Area2D" parent="Salida" unique_id=1310736314]
@@ -589,7 +588,6 @@ position = Vector2(917, 800)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/DetectorBloqueo" unique_id=1863946351]
-position = Vector2(3, 16)
 shape = SubResource("RectangleShape2D_detector_salida")
 
 [node name="Meta" type="Area2D" parent="Salida" unique_id=1947393863]
@@ -597,5 +595,4 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
-position = Vector2(1, 0)
 shape = SubResource("RectangleShape2D_meta_salida")
