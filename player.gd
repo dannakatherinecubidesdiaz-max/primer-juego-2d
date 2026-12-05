@@ -42,6 +42,7 @@ func collect_key() -> void:
 	has_key = true
 	key_collected.emit()
 	keys_collected += 1
+	print("Llave recogida: has_key=", has_key)
 	print("Llaves recogidas: ", keys_collected)
 	_show_message("¡Felicidades! Has conseguido la llave.", 4.0)
 
@@ -72,15 +73,9 @@ func try_exit() -> void:
 	victory_subtitle.text = "¡Has salido del laberinto! ¡Felicidades!"
 	hud.visible = true
 	hud.layer = 100
-	victory_panel.anchor_left = 0.5
-	victory_panel.anchor_top = 0.5
-	victory_panel.anchor_right = 0.5
-	victory_panel.anchor_bottom = 0.5
-	victory_panel.offset_left = -260.0
-	victory_panel.offset_top = -100.0
-	victory_panel.offset_right = 260.0
-	victory_panel.offset_bottom = 100.0
-	victory_panel.custom_minimum_size = Vector2(520, 200)
+	victory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	victory_panel.size = Vector2(520, 200)
+	victory_panel.position = (get_viewport_rect().size - victory_panel.size) * 0.5
 	victory_panel.scale = Vector2(0.82, 0.82)
 	victory_panel.z_index = 100
 	victory_panel.modulate = Color(1, 1, 1, 1)
@@ -92,6 +87,7 @@ func try_exit() -> void:
 	victory_subtitle.modulate = Color(1, 1, 1, 1)
 	victory_subtitle.visible = true
 	victory_subtitle.show()
+	message_panel.visible = false
 	if not hud.visible or not victory_panel.visible or not victory_title.visible or not victory_subtitle.visible:
 		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto.")
 		return
