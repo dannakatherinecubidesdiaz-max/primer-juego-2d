@@ -49,7 +49,14 @@ func _log_exit_blocker() -> void:
 		return
 	var collider_id := collider.get_instance_id()
 	if collider_id != last_exit_blocker_id:
-		print("Jugador con llave bloqueado en la salida por: ", collider.get_path(), "; posición=", global_position)
+		var blocker_detail: String = str(collider.get_path())
+		if collider is Node2D:
+			blocker_detail += " global_position=" + str((collider as Node2D).global_position)
+		for child in collider.get_children():
+			if child is CollisionShape2D:
+				blocker_detail += " shape=" + str(child.get_path()) + " shape_global_position=" + str(child.global_position)
+				break
+		print("Jugador con llave bloqueado en la salida por: ", blocker_detail, "; Player position=", global_position)
 		last_exit_blocker_id = collider_id
 
 
