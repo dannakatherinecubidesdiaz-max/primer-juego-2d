@@ -127,11 +127,6 @@ func _try_complete_level(body: Node2D) -> void:
 		return
 	if not _body_center_inside_meta(body) and not crossed_meta_this_tick:
 		return
-	if not crossed_gate_toward_meta:
-		if not meta_rejection_logged:
-			print("Meta ignorada: el jugador no cruzó Puerta hacia el lado de la salida.")
-			meta_rejection_logged = true
-		return
 	if body.get("has_key") != true:
 		if not locked_warning_active:
 			print("Intento de salida bloqueado: el jugador no tiene la llave.")
@@ -140,6 +135,11 @@ func _try_complete_level(body: Node2D) -> void:
 				return
 			body.call("show_exit_locked_message")
 		locked_warning_active = true
+		return
+	if not _has_crossed_gate_toward_meta(body):
+		if not meta_rejection_logged:
+			print("Meta ignorada: jugador fuera del lado de salida de Puerta. Player=", body.global_position, " Puerta=", gate_collision.global_position, " Meta=", goal_collision.global_position)
+			meta_rejection_logged = true
 		return
 	locked_warning_active = false
 	meta_rejection_logged = false
@@ -211,6 +211,23 @@ func _body_center_inside_meta(body: Node2D) -> bool:
 
 	var delta := body.global_position - goal_collision.global_position
 	return abs(delta.x) <= goal_shape.size.x * 0.5 and abs(delta.y) <= goal_shape.size.y * 0.5
+
+
+func _has_crossed_gate_toward_meta(body: Node2D) -> bool:
+	if crossed_gate_toward_meta:
+		return true
+	var gate_shape := gate_collision.shape as RectangleShape2D
+	if gate_shape == null:
+		return false
+
+	var meta_is_beyond_gate: bool = goal_collision.global_position.y > gate_collision.global_position.y
+	var player_is_beyond_gate: bool = body.global_position.y >= gate_collision.global_position.y
+	var player_within_gate_span: bool = abs(body.global_position.x - gate_collision.global_position.x) <= gate_shape.size.x * 0.5
+	if meta_is_beyond_gate and player_is_beyond_gate and player_within_gate_span:
+		crossed_gate_toward_meta = true
+		print("Salida: cruce de Puerta confirmado por posición del jugador en el lado de Meta.")
+		return true
+	return false
 
 
 func _unlock_exit() -> void:
