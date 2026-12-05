@@ -14,12 +14,16 @@ var gate_confirmation_pending: bool = false
 var gate_open_confirmed: bool = false
 var gate_entry_logged: bool = false
 var goal_position_fallback_logged: bool = false
+var crossed_gate_toward_meta: bool = false
+var meta_rejection_logged: bool = false
+var last_player_position: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	if player == null:
 		push_error("No se encontró un jugador con collect_key() y try_exit().")
 		return
+	last_player_position = player.global_position
 
 	gate_detector.monitoring = true
 	gate_detector.collision_mask = 1
@@ -60,21 +64,23 @@ func _physics_process(_delta: float) -> void:
 	if player == null or player.get("level_completed") == true:
 		return
 
+	_update_gate_crossing()
+
 	if player.get("has_key") == true and not _gate_is_open():
 		_unlock_exit()
 
 	var inside_gate_detector := gate_detector.overlaps_body(player)
 	var inside_goal_detector := goal_detector.overlaps_body(player)
+	var centered_in_meta := _body_center_inside_meta(player)
 	if inside_gate_detector:
 		_handle_gate_entry(player)
-	elif not inside_goal_detector:
+	elif not inside_goal_detector and not centered_in_meta:
 		locked_warning_active = false
 		gate_entry_logged = false
 
-	var reached_goal_by_position := _body_overlaps_goal_bounds(player)
-	if inside_goal_detector or reached_goal_by_position:
-		if reached_goal_by_position and not inside_goal_detector and not goal_position_fallback_logged:
-			print("Salida: el jugador alcanzó las coordenadas de Meta aunque Area2D no reportó solapamiento.")
+	if inside_goal_detector or centered_in_meta:
+		if centered_in_meta and not inside_goal_detector and not goal_position_fallback_logged:
+			print("Salida: posición del jugador dentro del rectángulo real de Meta; Area2D no reportó solapamiento.")
 			goal_position_fallback_logged = true
 		_try_complete_level(player)
 
@@ -112,6 +118,13 @@ func _try_complete_level(body: Node2D) -> void:
 		return
 	if body.get("level_completed") == true:
 		return
+	if not _body_center_inside_meta(body):
+		return
+	if not crossed_gate_toward_meta:
+		if not meta_rejection_logged:
+			print("Meta ignorada: el jugador no cruzó Puerta hacia el lado de la salida.")
+			meta_rejection_logged = true
+		return
 	if body.get("has_key") != true:
 		if not locked_warning_active:
 			print("Intento de salida bloqueado: el jugador no tiene la llave.")
@@ -122,9 +135,10 @@ func _try_complete_level(body: Node2D) -> void:
 		locked_warning_active = true
 		return
 	locked_warning_active = false
+	meta_rejection_logged = false
 	_unlock_exit()
-	print("Salida: jugador con llave detectado; ejecutando try_exit().")
-	body.call("try_exit")
+	print("Salida: has_key=true, Puerta cruzada y centro dentro de Meta; ejecutando try_exit().")
+	body.call("try_exit", true)
 	if body.get("level_completed") != true:
 		push_error("Salida detectó al jugador con llave, pero try_exit() no completó el nivel.")
 
@@ -155,19 +169,29 @@ func _log_exit_corridor_walls() -> void:
 		print("Salida diagnóstico muro: ", wall_shape.get_path(), " position=", wall_shape.global_position, " size=", shape_size)
 
 
-func _body_overlaps_goal_bounds(body: Node2D) -> bool:
+func _update_gate_crossing() -> void:
+	var current_position := player.global_position
+	var gate_shape := gate_collision.shape as RectangleShape2D
+	if player.get("has_key") == true and gate_shape != null:
+		var inside_gate_span := abs(current_position.x - gate_collision.global_position.x) <= gate_shape.size.x * 0.5
+		if inside_gate_span:
+			var gate_y := gate_collision.global_position.y
+			if last_player_position.y < gate_y and current_position.y >= gate_y:
+				crossed_gate_toward_meta = true
+				print("Salida: jugador cruzó la línea de Puerta hacia Meta; posición=", current_position)
+			elif last_player_position.y >= gate_y and current_position.y < gate_y:
+				crossed_gate_toward_meta = false
+				print("Salida: jugador volvió al lado de entrada; debe cruzar Puerta hacia Meta otra vez.")
+	last_player_position = current_position
+
+
+func _body_center_inside_meta(body: Node2D) -> bool:
 	var goal_shape := goal_collision.shape as RectangleShape2D
-	var body_collision := body.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if goal_shape == null or body_collision == null:
-		return false
-	var body_shape := body_collision.shape as RectangleShape2D
-	if body_shape == null:
+	if goal_shape == null:
 		return false
 
 	var delta := body.global_position - goal_collision.global_position
-	var overlap_x := (goal_shape.size.x + body_shape.size.x) * 0.5
-	var overlap_y := (goal_shape.size.y + body_shape.size.y) * 0.5
-	return abs(delta.x) <= overlap_x and abs(delta.y) <= overlap_y
+	return abs(delta.x) <= goal_shape.size.x * 0.5 and abs(delta.y) <= goal_shape.size.y * 0.5
 
 
 func _unlock_exit() -> void:
