@@ -1,10 +1,94 @@
 extends CharacterBody2D
 
+signal key_collected
+
 @export var speed: float = 200.0
 var keys_collected: int = 0
+var has_key: bool = false
+var level_completed: bool = false
 var is_disguised: bool = false
 
+@onready var message_panel: PanelContainer = $HUD/MessagePanel
+@onready var message_label: Label = $HUD/MessagePanel/Message
+@onready var message_timer: Timer = $HUD/MessageTimer
+@onready var victory_panel: PanelContainer = $HUD/VictoryPanel
+@onready var victory_title: Label = $HUD/VictoryPanel/Content/Title
+@onready var victory_subtitle: Label = $HUD/VictoryPanel/Content/Subtitle
+@onready var victory_style: StyleBoxFlat = victory_panel.get_theme_stylebox("panel") as StyleBoxFlat
+
+
+func _ready() -> void:
+	message_panel.hide()
+	victory_panel.hide()
+	message_timer.timeout.connect(_on_message_timer_timeout)
+
+
 func _physics_process(_delta: float) -> void:
+	if level_completed:
+		return
+
 	var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	velocity = input_dir * speed
 	move_and_slide()
+
+
+func collect_key() -> void:
+	if has_key:
+		return
+
+	has_key = true
+	key_collected.emit()
+	keys_collected += 1
+	print("Llaves recogidas: ", keys_collected)
+	_show_message("¡Felicidades! Has conseguido la llave.", 4.0)
+
+
+func show_exit_locked_message() -> void:
+	if has_key or level_completed:
+		return
+	_show_message("Necesitas la llave para salir.", 2.5)
+
+
+func try_exit() -> void:
+	if level_completed:
+		return
+	if not has_key:
+		print("Salida bloqueada: el jugador no tiene la llave.")
+		show_exit_locked_message()
+		return
+
+	print("VICTORIA: nivel completado")
+	level_completed = true
+	velocity = Vector2.ZERO
+	set_physics_process(false)
+	message_timer.stop()
+	message_panel.hide()
+	victory_title.text = "¡VICTORIA!"
+	victory_subtitle.text = "¡Has salido del laberinto! ¡Felicidades!"
+	victory_panel.scale = Vector2(0.82, 0.82)
+	victory_panel.z_index = 100
+	victory_panel.modulate = Color.WHITE
+	victory_panel.visible = true
+	victory_title.modulate = Color.WHITE
+	victory_title.visible = true
+	victory_subtitle.modulate = Color.WHITE
+	victory_subtitle.visible = true
+
+	var entrance_tween := create_tween()
+	entrance_tween.tween_property(victory_panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var celebration_tween := create_tween().set_loops()
+	celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.76, 0.22), 0.6)
+	celebration_tween.tween_property(victory_style, "border_color", Color(0.25, 0.9, 0.85), 0.6)
+	celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.42, 0.62), 0.6)
+
+
+func _show_message(message: String, duration: float) -> void:
+	message_label.text = message
+	message_panel.show()
+	message_timer.start(duration)
+
+
+func _on_message_timer_timeout() -> void:
+	if not level_completed:
+		message_panel.hide()
