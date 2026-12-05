@@ -46,7 +46,9 @@ func _ready() -> void:
 	var gate_shape_size := gate_shape.size if gate_shape != null else Vector2.ZERO
 	print("Salida diagnóstico: bloqueo físico=", gate_collision.get_path(), " size=", gate_shape_size, " disabled=", gate_collision.disabled, " one_way=", gate_collision.one_way_collision, " global_position=", gate_collision.global_position, " layer=", gate_body.collision_layer, " mask=", gate_body.collision_mask)
 	print("Salida diagnóstico: ", gate_detector_collision.get_path(), " global_position=", gate_detector_collision.global_position, " one_way=", gate_detector_collision.one_way_collision, " mask=", gate_detector.collision_mask, " monitoring=", gate_detector.monitoring)
-	print("Salida diagnóstico: ", goal_collision.get_path(), " global_position=", goal_collision.global_position, " one_way=", goal_collision.one_way_collision, " mask=", goal_detector.collision_mask, " monitoring=", goal_detector.monitoring)
+	var goal_shape := goal_collision.shape as RectangleShape2D
+	var goal_shape_size: Vector2 = goal_shape.size if goal_shape != null else Vector2.ZERO
+	print("Salida diagnóstico: Meta node=", goal_detector.global_position, " shape=", goal_collision.get_path(), " shape_global_position=", goal_collision.global_position, " size=", goal_shape_size, " one_way=", goal_collision.one_way_collision, " mask=", goal_detector.collision_mask, " monitoring=", goal_detector.monitoring)
 	_log_exit_corridor_walls()
 	if not has_key:
 		print("Puerta de salida cerrada: el jugador aún no tiene la llave.")
@@ -97,7 +99,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _on_goal_entered(body: Node2D) -> void:
-	print("Salida: Meta recibió al jugador; validando posición y cruce de Puerta.")
+	print("Salida: Meta recibió al jugador en ", body.global_position, "; Meta=", goal_detector.global_position, " shape=", goal_collision.global_position, ". Validando cruce de Puerta.")
 	if _body_center_inside_meta(body):
 		_try_complete_level(body)
 
