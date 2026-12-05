@@ -38,7 +38,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _log_exit_blocker() -> void:
-	if not has_key or global_position.x < 750.0 or global_position.y < 740.0:
+	if not has_key or global_position.x < 740.0 or global_position.y < 580.0:
 		last_exit_blocker_id = 0
 		return
 	if get_slide_collision_count() == 0:
