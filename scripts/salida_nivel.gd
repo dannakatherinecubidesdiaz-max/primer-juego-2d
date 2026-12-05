@@ -7,6 +7,7 @@ extends Node2D
 @onready var gate_detector: Area2D = $DetectorBloqueo
 @onready var goal_detector: Area2D = $Meta
 var locked_warning_active: bool = false
+var gate_opening_started: bool = false
 
 
 func _ready() -> void:
@@ -45,6 +46,9 @@ func _physics_process(_delta: float) -> void:
 	if player == null or player.get("level_completed") == true:
 		return
 
+	if player.get("has_key") == true and not gate_opening_started:
+		_unlock_exit()
+
 	if gate_detector.overlaps_body(player) or goal_detector.overlaps_body(player):
 		_try_complete_level(player)
 	else:
@@ -52,10 +56,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	print("Salida: DetectorBloqueo detectó un cuerpo.")
 	_try_complete_level(body)
 
 
 func _on_goal_entered(body: Node2D) -> void:
+	print("Salida: Meta detectó un cuerpo.")
 	_try_complete_level(body)
 
 
@@ -74,7 +80,11 @@ func _try_complete_level(body: Node2D) -> void:
 		locked_warning_active = true
 		return
 	locked_warning_active = false
+	_unlock_exit()
+	print("Salida: jugador con llave detectado; ejecutando try_exit().")
 	body.call("try_exit")
+	if body.get("level_completed") != true:
+		push_error("Salida detectó al jugador con llave, pero try_exit() no completó el nivel.")
 
 
 func _find_player(node: Node) -> Node:
@@ -91,7 +101,18 @@ func _unlock_exit() -> void:
 	if player.get("has_key") != true:
 		push_error("No se puede abrir la salida sin que Player tenga la llave.")
 		return
+	if gate_opening_started:
+		return
+	gate_opening_started = true
 	gate_visual.hide()
 	gate_body.set_deferred("collision_layer", 0)
 	gate_collision.set_deferred("disabled", true)
-	print("Puerta de salida abierta: el jugador recogió la llave.")
+	print("Salida: desactivando Puerta/CollisionShape2D y capa física de Puerta.")
+	call_deferred("_confirm_gate_open")
+
+
+func _confirm_gate_open() -> void:
+	if not gate_collision.disabled or gate_body.collision_layer != 0:
+		push_error("La puerta no se abrió: Puerta/CollisionShape2D o collision_layer sigue activo.")
+		return
+	print("Salida: Puerta/CollisionShape2D deshabilitada; puerta física abierta.")
