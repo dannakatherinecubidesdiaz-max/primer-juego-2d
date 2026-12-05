@@ -16,6 +16,7 @@ var gate_entry_logged: bool = false
 var goal_position_fallback_logged: bool = false
 var crossed_gate_toward_meta: bool = false
 var meta_rejection_logged: bool = false
+var crossed_meta_this_tick: bool = false
 var last_player_position: Vector2 = Vector2.ZERO
 
 
@@ -64,7 +65,10 @@ func _physics_process(_delta: float) -> void:
 	if player == null or player.get("level_completed") == true:
 		return
 
-	_update_gate_crossing()
+	var previous_player_position := last_player_position
+	var current_player_position := player.global_position
+	crossed_meta_this_tick = _segment_crosses_meta(previous_player_position, current_player_position)
+	_update_gate_crossing(previous_player_position, current_player_position)
 
 	if player.get("has_key") == true and not _gate_is_open():
 		_unlock_exit()
@@ -78,10 +82,12 @@ func _physics_process(_delta: float) -> void:
 		locked_warning_active = false
 		gate_entry_logged = false
 
-	if inside_goal_detector or centered_in_meta:
+	if inside_goal_detector or centered_in_meta or crossed_meta_this_tick:
 		if centered_in_meta and not inside_goal_detector and not goal_position_fallback_logged:
 			print("Salida: posición del jugador dentro del rectángulo real de Meta; Area2D no reportó solapamiento.")
 			goal_position_fallback_logged = true
+		elif crossed_meta_this_tick:
+			print("Salida: el movimiento del jugador cruzó la franja real de Meta entre pasos de física.")
 		_try_complete_level(player)
 
 
@@ -91,8 +97,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _on_goal_entered(body: Node2D) -> void:
-	print("Salida: Meta detectó al jugador después de la puerta.")
-	_try_complete_level(body)
+	print("Salida: Meta recibió al jugador; validando posición y cruce de Puerta.")
+	if _body_center_inside_meta(body):
+		_try_complete_level(body)
 
 
 func _handle_gate_entry(body: Node2D) -> void:
@@ -118,7 +125,7 @@ func _try_complete_level(body: Node2D) -> void:
 		return
 	if body.get("level_completed") == true:
 		return
-	if not _body_center_inside_meta(body):
+	if not _body_center_inside_meta(body) and not crossed_meta_this_tick:
 		return
 	if not crossed_gate_toward_meta:
 		if not meta_rejection_logged:
@@ -169,20 +176,32 @@ func _log_exit_corridor_walls() -> void:
 		print("Salida diagnóstico muro: ", wall_shape.get_path(), " position=", wall_shape.global_position, " size=", shape_size)
 
 
-func _update_gate_crossing() -> void:
-	var current_position := player.global_position
+func _update_gate_crossing(previous_position: Vector2, current_position: Vector2) -> void:
 	var gate_shape := gate_collision.shape as RectangleShape2D
 	if player.get("has_key") == true and gate_shape != null:
 		var inside_gate_span: bool = abs(current_position.x - gate_collision.global_position.x) <= gate_shape.size.x * 0.5
 		if inside_gate_span:
 			var gate_y := gate_collision.global_position.y
-			if last_player_position.y < gate_y and current_position.y >= gate_y:
+			if previous_position.y < gate_y and current_position.y >= gate_y:
 				crossed_gate_toward_meta = true
 				print("Salida: jugador cruzó la línea de Puerta hacia Meta; posición=", current_position)
-			elif last_player_position.y >= gate_y and current_position.y < gate_y:
+			elif previous_position.y >= gate_y and current_position.y < gate_y:
 				crossed_gate_toward_meta = false
 				print("Salida: jugador volvió al lado de entrada; debe cruzar Puerta hacia Meta otra vez.")
 	last_player_position = current_position
+
+
+func _segment_crosses_meta(from_position: Vector2, to_position: Vector2) -> bool:
+	var goal_shape := goal_collision.shape as RectangleShape2D
+	if goal_shape == null or to_position.y <= from_position.y:
+		return false
+
+	var goal_center := goal_collision.global_position
+	if from_position.y > goal_center.y or to_position.y < goal_center.y:
+		return false
+	var progress: float = (goal_center.y - from_position.y) / (to_position.y - from_position.y)
+	var x_at_meta: float = lerpf(from_position.x, to_position.x, progress)
+	return abs(x_at_meta - goal_center.x) <= goal_shape.size.x * 0.5
 
 
 func _body_center_inside_meta(body: Node2D) -> bool:
