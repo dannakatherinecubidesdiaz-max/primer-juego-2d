@@ -11,6 +11,7 @@ var is_disguised: bool = false
 @onready var message_panel: PanelContainer = $HUD/MessagePanel
 @onready var message_label: Label = $HUD/MessagePanel/Message
 @onready var message_timer: Timer = $HUD/MessageTimer
+@onready var hud: CanvasLayer = $HUD
 @onready var victory_panel: PanelContainer = $HUD/VictoryPanel
 @onready var victory_title: Label = $HUD/VictoryPanel/Content/Title
 @onready var victory_subtitle: Label = $HUD/VictoryPanel/Content/Subtitle
@@ -18,6 +19,8 @@ var is_disguised: bool = false
 
 
 func _ready() -> void:
+	hud.visible = true
+	hud.layer = 100
 	message_panel.hide()
 	victory_panel.hide()
 	message_timer.timeout.connect(_on_message_timer_timeout)
@@ -56,8 +59,10 @@ func try_exit() -> void:
 		print("Salida bloqueada: el jugador no tiene la llave.")
 		show_exit_locked_message()
 		return
+	if hud == null or victory_panel == null or victory_title == null or victory_subtitle == null:
+		push_error("VICTORIA no mostrada: falta HUD, VictoryPanel, Title o Subtitle.")
+		return
 
-	print("VICTORIA: nivel completado")
 	level_completed = true
 	velocity = Vector2.ZERO
 	set_physics_process(false)
@@ -65,22 +70,43 @@ func try_exit() -> void:
 	message_panel.hide()
 	victory_title.text = "¡VICTORIA!"
 	victory_subtitle.text = "¡Has salido del laberinto! ¡Felicidades!"
+	hud.visible = true
+	hud.layer = 100
+	victory_panel.anchor_left = 0.5
+	victory_panel.anchor_top = 0.5
+	victory_panel.anchor_right = 0.5
+	victory_panel.anchor_bottom = 0.5
+	victory_panel.offset_left = -260.0
+	victory_panel.offset_top = -100.0
+	victory_panel.offset_right = 260.0
+	victory_panel.offset_bottom = 100.0
+	victory_panel.custom_minimum_size = Vector2(520, 200)
 	victory_panel.scale = Vector2(0.82, 0.82)
 	victory_panel.z_index = 100
-	victory_panel.modulate = Color.WHITE
+	victory_panel.modulate = Color(1, 1, 1, 1)
 	victory_panel.visible = true
-	victory_title.modulate = Color.WHITE
+	victory_panel.show()
+	victory_title.modulate = Color(1, 1, 1, 1)
 	victory_title.visible = true
-	victory_subtitle.modulate = Color.WHITE
+	victory_title.show()
+	victory_subtitle.modulate = Color(1, 1, 1, 1)
 	victory_subtitle.visible = true
+	victory_subtitle.show()
+	if not hud.visible or not victory_panel.visible or not victory_title.visible or not victory_subtitle.visible:
+		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto.")
+		return
+	print("VICTORIA: nivel completado")
 
 	var entrance_tween := create_tween()
 	entrance_tween.tween_property(victory_panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	var celebration_tween := create_tween().set_loops()
-	celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.76, 0.22), 0.6)
-	celebration_tween.tween_property(victory_style, "border_color", Color(0.25, 0.9, 0.85), 0.6)
-	celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.42, 0.62), 0.6)
+	if victory_style == null:
+		push_warning("VICTORIA visible, pero falta StyleBoxFlat; se omitió el pulso de color.")
+	else:
+		var celebration_tween := create_tween().set_loops()
+		celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.76, 0.22), 0.6)
+		celebration_tween.tween_property(victory_style, "border_color", Color(0.25, 0.9, 0.85), 0.6)
+		celebration_tween.tween_property(victory_style, "border_color", Color(1.0, 0.42, 0.62), 0.6)
 
 
 func _show_message(message: String, duration: float) -> void:
