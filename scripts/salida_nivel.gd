@@ -173,7 +173,7 @@ func _update_gate_crossing() -> void:
 	var current_position := player.global_position
 	var gate_shape := gate_collision.shape as RectangleShape2D
 	if player.get("has_key") == true and gate_shape != null:
-		var inside_gate_span := abs(current_position.x - gate_collision.global_position.x) <= gate_shape.size.x * 0.5
+		var inside_gate_span: bool = abs(current_position.x - gate_collision.global_position.x) <= gate_shape.size.x * 0.5
 		if inside_gate_span:
 			var gate_y := gate_collision.global_position.y
 			if last_player_position.y < gate_y and current_position.y >= gate_y:
