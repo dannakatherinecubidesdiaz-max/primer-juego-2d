@@ -46,7 +46,7 @@ size = Vector2(23.25, 368)
 size = Vector2(18, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cierre_derecho"]
-size = Vector2(22.5, 41)
+size = Vector2(22.5, 128.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qkdwe"]
 size = Vector2(23.25, 199.6875)
@@ -270,14 +270,14 @@ offset_bottom = 386.5
 [node name="Muros34" type="StaticBody2D" parent="." unique_id=573181059]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Muros34" unique_id=1083240900]
-position = Vector2(1050.25, 495.5)
+position = Vector2(462, 759.75)
 shape = SubResource("RectangleShape2D_cierre_derecho")
 
 [node name="ColorRect" type="ColorRect" parent="Muros34" unique_id=2068356190]
-offset_left = 1038.0
-offset_top = 474.0
-offset_right = 1062.0
-offset_bottom = 523.0
+offset_left = 451.0
+offset_top = 695.0
+offset_right = 475.0
+offset_bottom = 827.0
 
 [node name="Muros9" type="StaticBody2D" parent="." unique_id=1748778548]
 
@@ -596,5 +596,5 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
-position = Vector2(0, 0)
+position = Vector2(157, -351)
 shape = SubResource("RectangleShape2D_meta_salida")
