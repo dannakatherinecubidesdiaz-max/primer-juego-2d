@@ -51,7 +51,7 @@ color = Color(0.24, 0.68, 0.74, 1)
 shape = SubResource("RectangleShape2D_uj04i")
 
 [node name="HUD" type="CanvasLayer" parent="."]
-layer = 10
+layer = 100
 
 [node name="MessagePanel" type="PanelContainer" parent="HUD"]
 visible = false
