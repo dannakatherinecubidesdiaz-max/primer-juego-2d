@@ -5,7 +5,9 @@ extends Node2D
 @onready var gate_collision: CollisionShape2D = $Puerta/CollisionShape2D
 @onready var gate_visual: ColorRect = $Puerta/ColorRect
 @onready var gate_detector: Area2D = $DetectorBloqueo
+@onready var gate_detector_collision: CollisionShape2D = $DetectorBloqueo/CollisionShape2D
 @onready var goal_detector: Area2D = $Meta
+@onready var goal_collision: CollisionShape2D = $Meta/CollisionShape2D
 var locked_warning_active: bool = false
 var gate_opening_started: bool = false
 
@@ -19,6 +21,9 @@ func _ready() -> void:
 	gate_detector.collision_mask = 1
 	goal_detector.monitoring = true
 	goal_detector.collision_mask = 1
+	gate_collision.one_way_collision = false
+	gate_detector_collision.one_way_collision = false
+	goal_collision.one_way_collision = false
 	var gate_callback := Callable(self, "_on_body_entered")
 	if not gate_detector.body_entered.is_connected(gate_callback):
 		gate_detector.body_entered.connect(gate_callback)
@@ -29,6 +34,10 @@ func _ready() -> void:
 	gate_body.collision_layer = 0 if has_key else 1
 	gate_collision.disabled = has_key
 	gate_visual.visible = not has_key
+	print("Salida diagnóstico: Player layer=", player.get("collision_layer"), " has_key=", has_key)
+	print("Salida diagnóstico: ", gate_collision.get_path(), " disabled=", gate_collision.disabled, " one_way=", gate_collision.one_way_collision, " global_position=", gate_collision.global_position, " Puerta layer=", gate_body.collision_layer)
+	print("Salida diagnóstico: ", gate_detector_collision.get_path(), " global_position=", gate_detector_collision.global_position, " one_way=", gate_detector_collision.one_way_collision, " mask=", gate_detector.collision_mask, " monitoring=", gate_detector.monitoring)
+	print("Salida diagnóstico: ", goal_collision.get_path(), " global_position=", goal_collision.global_position, " one_way=", goal_collision.one_way_collision, " mask=", goal_detector.collision_mask, " monitoring=", goal_detector.monitoring)
 	if not has_key:
 		print("Puerta de salida cerrada: el jugador aún no tiene la llave.")
 
@@ -115,4 +124,4 @@ func _confirm_gate_open() -> void:
 	if not gate_collision.disabled or gate_body.collision_layer != 0:
 		push_error("La puerta no se abrió: Puerta/CollisionShape2D o collision_layer sigue activo.")
 		return
-	print("Salida: Puerta/CollisionShape2D deshabilitada; puerta física abierta.")
+	print("Salida: Puerta/CollisionShape2D deshabilitada; puerta física abierta. one_way=", gate_collision.one_way_collision)
