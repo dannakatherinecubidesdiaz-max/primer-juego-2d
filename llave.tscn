@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://df086kyl6pda6"]
+
+[ext_resource type="Script" uid="uid://djdoc6m0ersui" path="res://llave.gd" id="1_7bknt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
+
+[node name="Llave" type="Area2D" unique_id=972205450]
+script = ExtResource("1_7bknt")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=934716850]
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = 10.0
+color = Color(1.009599, 1.0768787, 0.07536893, 0.9411765)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1701707207]
+shape = SubResource("RectangleShape2D_uj04i")
