@@ -5,6 +5,8 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.name == "Player":
-		body.keys_collected += 1
-		print("Llaves recogidas: ", body.keys_collected)
+		if not body.has_method("collect_key"):
+			push_error("Player debe implementar collect_key().")
+			return
+		body.call("collect_key")
 		queue_free()
