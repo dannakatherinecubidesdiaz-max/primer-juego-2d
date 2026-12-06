@@ -578,9 +578,9 @@ shape = SubResource("RectangleShape2D_puerta_salida")
 
 [node name="ColorRect" type="ColorRect" parent="Salida/Puerta" unique_id=1102713689]
 offset_left = -126.0
-offset_top = -9.0
+offset_top = 12.0
 offset_right = 126.0
-offset_bottom = 9.0
+offset_bottom = 30.0
 color = Color(0.22, 0.18, 0.14, 1)
 
 [node name="DetectorBloqueo" type="Area2D" parent="Salida" unique_id=1310736314]
@@ -588,7 +588,7 @@ position = Vector2(917, 800)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/DetectorBloqueo" unique_id=1863946351]
-position = Vector2(0, 0)
+position = Vector2(0, -27)
 shape = SubResource("RectangleShape2D_detector_salida")
 
 [node name="Meta" type="Area2D" parent="Salida" unique_id=1947393863]
@@ -596,5 +596,4 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
-position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_meta_salida")
