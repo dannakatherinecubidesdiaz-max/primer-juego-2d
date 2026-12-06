@@ -12,11 +12,12 @@ var gate_open_logged: bool = false
 var meta_entry_logged: bool = false
 var locked_log_cooldown: bool = false
 var last_player_position: Vector2 = Vector2.ZERO
+var audit_done: bool = false
 
 
 func _ready() -> void:
 	if player == null:
-		push_error("No se encontró un jugador con collect_key() y try_exit().")
+		push_error("Salida[AUDIT]: no se encontró jugador con collect_key() y try_exit().")
 		return
 
 	last_player_position = player.global_position
@@ -38,10 +39,30 @@ func _ready() -> void:
 	_apply_gate_state(player.get("has_key") == true)
 
 	if not player.has_signal("key_collected"):
-		push_error("Player debe declarar la señal key_collected.")
+		push_error("Salida[AUDIT]: Player debe declarar la señal key_collected.")
 		return
 	if not player.is_connected("key_collected", _unlock_exit):
 		player.connect("key_collected", _unlock_exit)
+
+	_run_audit()
+
+
+func _run_audit() -> void:
+	if audit_done:
+		return
+	audit_done = true
+	var gate_shape := gate_collision.shape as RectangleShape2D
+	var goal_shape := goal_collision.shape as RectangleShape2D
+	var gate_size := gate_shape.size if gate_shape != null else Vector2.ZERO
+	var goal_size := goal_shape.size if goal_shape != null else Vector2.ZERO
+	var has_key: bool = player.get("has_key") == true
+	print("Salida[AUDIT]: has_key=", has_key, " player=", player.global_position)
+	print("Salida[AUDIT]: Puerta bloqueando=", not _gate_is_open(), " disabled=", gate_collision.disabled, " layer=", gate_body.collision_layer, " mask=", gate_body.collision_mask, " size=", gate_size, " pos=", gate_collision.global_position)
+	print("Salida[AUDIT]: Meta pos=", goal_collision.global_position, " size=", goal_size, " (debe cubrir el recorrido real de salida).")
+	if goal_size.y < 28.0:
+		push_warning("Salida[AUDIT]: Meta es muy delgada (alto=", goal_size.y, "); podría no registrar el cruce.")
+	if not _gate_is_open() and not has_key:
+		print("Salida[AUDIT]: OK sin llave -> Puerta activa/bloqueando, salir/ganar imposible.")
 
 
 func _physics_process(_delta: float) -> void:
@@ -61,6 +82,7 @@ func _physics_process(_delta: float) -> void:
 	else:
 		if _gate_is_open():
 			_apply_gate_state(false)
+		# Sin llave no hay victoria, aunque por error se llegue a Meta.
 		return
 
 	if _is_player_at_meta(previous_position, current_position):
