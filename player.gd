@@ -77,6 +77,7 @@ func try_exit(exit_conditions_validated: bool) -> void:
 	victory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	victory_panel.size = Vector2(520, 200)
 	var viewport_size := get_viewport().get_visible_rect().size
+	victory_panel.pivot_offset = victory_panel.size * 0.5
 	victory_panel.position = (viewport_size - victory_panel.size) * 0.5
 	victory_panel.scale = Vector2(0.82, 0.82)
 	victory_panel.z_index = 100
