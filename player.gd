@@ -54,14 +54,15 @@ func show_exit_locked_message() -> void:
 func try_exit(exit_conditions_validated: bool) -> void:
 	if level_completed:
 		return
-	if not exit_conditions_validated:
-		return
 	if not has_key:
-		print("Salida bloqueada: el jugador intentó salir sin llave.")
+		print("Salida bloqueada: el jugador intentó salir sin llave. jugador=", global_position)
 		show_exit_locked_message()
 		return
+	if not exit_conditions_validated:
+		print("Salida bloqueada: intento de victoria sin validación de Meta. jugador=", global_position, " has_key=", has_key)
+		return
 	if hud == null or victory_panel == null or victory_title == null or victory_subtitle == null:
-		push_error("VICTORIA no mostrada: falta HUD, VictoryPanel, Title o Subtitle.")
+		push_error("VICTORIA no mostrada: falta HUD, VictoryPanel, Title o Subtitle. jugador=" + str(global_position))
 		return
 
 	level_completed = true
@@ -92,9 +93,9 @@ func try_exit(exit_conditions_validated: bool) -> void:
 
 	# Diagnóstico defensivo por si la ruta/visibilidad del cartel falla.
 	if not hud.visible or not victory_panel.visible or not victory_title.visible or not victory_subtitle.visible:
-		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto. hud=%s panel=%s title=%s subtitle=%s" % [str(hud.visible), str(victory_panel.visible), str(victory_title.visible), str(victory_subtitle.visible)])
+		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto. hud=%s panel=%s title=%s subtitle=%s jugador=%s" % [str(hud.visible), str(victory_panel.visible), str(victory_title.visible), str(victory_subtitle.visible), str(global_position)])
 		return
-	print("Salida: cartel final de victoria mostrado.")
+	print("Salida: cartel final de victoria mostrado. jugador=", global_position)
 
 	var entrance_tween := create_tween()
 	entrance_tween.tween_property(victory_panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
