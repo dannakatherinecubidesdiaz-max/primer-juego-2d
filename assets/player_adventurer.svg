@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" viewBox="0 0 16 24" shape-rendering="crispEdges">
+  <!-- Staff (behind) -->
+  <rect x="12" y="3" width="1" height="18" fill="#8B5A2B"/>
+  <rect x="11" y="2" width="2" height="1" fill="#C98B3A"/>
+  <rect x="11" y="3" width="1" height="1" fill="#D9A25A"/>
+  <rect x="13" y="2" width="1" height="1" fill="#7A4A22"/>
+  <!-- Cape (green) -->
+  <rect x="3" y="9" width="2" height="9" fill="#2E6B3A"/>
+  <rect x="5" y="10" width="1" height="8" fill="#3A7D46"/>
+  <rect x="2" y="10" width="1" height="7" fill="#245531"/>
+  <rect x="2" y="17" width="3" height="1" fill="#245531"/>
+  <rect x="5" y="18" width="1" height="1" fill="#2E6B3A"/>
+  <!-- Boots -->
+  <rect x="5" y="20" width="2" height="2" fill="#5A3A22"/>
+  <rect x="8" y="20" width="2" height="2" fill="#5A3A22"/>
+  <rect x="4" y="21" width="1" height="1" fill="#4A2F1B"/>
+  <rect x="10" y="21" width="1" height="1" fill="#4A2F1B"/>
+  <!-- Legs / pants -->
+  <rect x="5" y="17" width="2" height="3" fill="#5B4A3A"/>
+  <rect x="8" y="17" width="2" height="3" fill="#544336"/>
+  <rect x="7" y="17" width="1" height="2" fill="#4A3D31"/>
+  <!-- Belt -->
+  <rect x="4" y="15" width="7" height="2" fill="#7A4A28"/>
+  <rect x="7" y="15" width="1" height="2" fill="#D4B04A"/>
+  <!-- Tunic/body -->
+  <rect x="4" y="10" width="7" height="5" fill="#6B8E4E"/>
+  <rect x="4" y="10" width="1" height="5" fill="#5A7A42"/>
+  <rect x="10" y="10" width="1" height="4" fill="#5A7A42"/>
+  <rect x="6" y="10" width="3" height="1" fill="#7A9E5A"/>
+  <!-- Collar/cloak clasp -->
+  <rect x="6" y="9" width="3" height="1" fill="#C9A24A"/>
+  <!-- Arms -->
+  <rect x="2" y="11" width="2" height="4" fill="#6B8E4E"/>
+  <rect x="2" y="15" width="2" height="1" fill="#D8B98A"/>
+  <rect x="11" y="11" width="2" height="3" fill="#5F8246"/>
+  <rect x="11" y="14" width="2" height="2" fill="#D8B98A"/>
+  <!-- Hands -->
+  <rect x="2" y="16" width="2" height="1" fill="#D8B98A"/>
+  <rect x="12" y="14" width="1" height="1" fill="#D8B98A"/>
+  <!-- Head/face -->
+  <rect x="5" y="4" width="5" height="5" fill="#E8C89A"/>
+  <rect x="4" y="5" width="1" height="3" fill="#E2BE8E"/>
+  <rect x="10" y="5" width="1" height="3" fill="#DEB888"/>
+  <rect x="6" y="6" width="1" height="1" fill="#3A2A1A"/>
+  <rect x="8" y="6" width="1" height="1" fill="#3A2A1A"/>
+  <rect x="7" y="7" width="1" height="1" fill="#D4A878"/>
+  <rect x="6" y="8" width="3" height="1" fill="#B07A5A"/>
+  <!-- Hair (brown) -->
+  <rect x="4" y="2" width="7" height="2" fill="#6B4226"/>
+  <rect x="4" y="4" width="1" height="2" fill="#6B4226"/>
+  <rect x="10" y="4" width="1" height="2" fill="#5A351F"/>
+  <rect x="5" y="1" width="5" height="1" fill="#7A4C2C"/>
+  <rect x="6" y="2" width="2" height="1" fill="#8A5A36"/>
+  <rect x="3" y="3" width="1" height="2" fill="#5A351F"/>
+  <rect x="11" y="3" width="1" height="1" fill="#5A351F"/>
+  <!-- Cape top behind head -->
+  <rect x="3" y="9" width="1" height="1" fill="#3A7D46"/>
+  <rect x="11" y="9" width="1" height="1" fill="#2E6B3A"/>
+</svg>
