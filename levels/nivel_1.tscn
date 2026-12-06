@@ -28,7 +28,7 @@ size = Vector2(433, 24.703125)
 size = Vector2(433, 18.703125)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5kbsp"]
-size = Vector2(995, 16)
+size = Vector2(856, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a4vci"]
 size = Vector2(19, 491)
@@ -37,7 +37,7 @@ size = Vector2(19, 491)
 size = Vector2(14, 286)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5hpnc"]
-size = Vector2(20, 472)
+size = Vector2(18, 541)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_igqi5"]
 size = Vector2(23.25, 368)
@@ -112,13 +112,13 @@ size = Vector2(368, 20.234375)
 size = Vector2(62, 20.234375)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_puerta_salida"]
-size = Vector2(252, 18)
+size = Vector2(139, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_detector_salida"]
-size = Vector2(234.75, 18)
+size = Vector2(228.6875, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_meta_salida"]
-size = Vector2(240, 56)
+size = Vector2(129, 25.5)
 
 [node name="Nivel 1" type="Node2D" unique_id=1581295352]
 script = ExtResource("3_dungeon_visuals")
@@ -198,13 +198,13 @@ offset_bottom = 700.0
 [node name="Muros30" type="StaticBody2D" parent="." unique_id=1598618340]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Muros30" unique_id=438832336]
-position = Vector2(556.5, 876)
+position = Vector2(487, 876)
 shape = SubResource("RectangleShape2D_5kbsp")
 
 [node name="ColorRect" type="ColorRect" parent="Muros30" unique_id=509258725]
 offset_left = 60.0
 offset_top = 867.0
-offset_right = 1052.0
+offset_right = 916.0
 offset_bottom = 884.0
 
 [node name="Muros5" type="StaticBody2D" parent="." unique_id=163796329]
@@ -234,14 +234,14 @@ offset_bottom = 307.0
 [node name="Muros7" type="StaticBody2D" parent="." unique_id=1684259146]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Muros7" unique_id=568457069]
-position = Vector2(1052, 245)
+position = Vector2(1051, 279.5)
 shape = SubResource("RectangleShape2D_5hpnc")
 
 [node name="ColorRect" type="ColorRect" parent="Muros7" unique_id=436010425]
-offset_left = 1038.0
+offset_left = 1043.0
 offset_top = 1.0
 offset_right = 1062.0
-offset_bottom = 481.0
+offset_bottom = 523.0
 
 [node name="Muros8" type="StaticBody2D" parent="." unique_id=931743133]
 
@@ -565,7 +565,7 @@ position = Vector2(120, 346)
 position = Vector2(-1, 1)
 
 [node name="Llave" parent="." unique_id=972205450 instance=ExtResource("2_a4vci")]
-position = Vector2(844, 736)
+position = Vector2(114, 149)
 
 [node name="Salida" type="Node2D" parent="." unique_id=2075097164]
 script = ExtResource("6_salida_nivel")
@@ -574,13 +574,14 @@ script = ExtResource("6_salida_nivel")
 position = Vector2(917, 800)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Puerta" unique_id=1995796854]
+position = Vector2(56.5, 73)
 shape = SubResource("RectangleShape2D_puerta_salida")
 
 [node name="ColorRect" type="ColorRect" parent="Salida/Puerta" unique_id=1102713689]
-offset_left = -126.0
-offset_top = 12.0
-offset_right = 126.0
-offset_bottom = 30.0
+offset_left = -840.0
+offset_top = -637.0
+offset_right = -717.0
+offset_bottom = -608.0
 color = Color(0.22, 0.18, 0.14, 1)
 
 [node name="DetectorBloqueo" type="Area2D" parent="Salida" unique_id=1310736314]
@@ -588,7 +589,7 @@ position = Vector2(917, 800)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/DetectorBloqueo" unique_id=1863946351]
-position = Vector2(0, -27)
+position = Vector2(-3.34375, -51)
 shape = SubResource("RectangleShape2D_detector_salida")
 
 [node name="Meta" type="Area2D" parent="Salida" unique_id=1947393863]
@@ -596,4 +597,5 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
+position = Vector2(52.5, 7)
 shape = SubResource("RectangleShape2D_meta_salida")

@@ -56,7 +56,7 @@ func _physics_process(_delta: float) -> void:
 
 	# Sin llave: bloqueo total. La puerta permanece cerrada y NO se puede salir ni ganar.
 	if not has_key:
-		if _gate_is_open():
+		if not _gate_is_locked():
 			_apply_gate_state(false, "forzado_sin_llave")
 		return
 
@@ -96,12 +96,12 @@ func _on_goal_body_entered(body: Node2D) -> void:
 	_trigger_victory("entrada_Area2D_Meta")
 
 
-func _warn_locked_exit(_source: String) -> void:
+func _warn_locked_exit(source: String) -> void:
 	# Sin llave NO se puede salir ni ganar bajo ninguna circunstancia.
 	if player == null or player.get("has_key") == true or player.get("level_completed") == true or victory_triggered:
 		return
 	if not locked_log_cooldown:
-		print("Salida bloqueada: intento de salir sin llave (%s). jugador=", player.global_position)
+		print("Salida bloqueada: intento de pasar o salir sin llave en ", source, ". jugador=", player.global_position)
 		locked_log_cooldown = true
 		call_deferred("_reset_locked_log_cooldown")
 	if player.has_method("show_exit_locked_message"):
@@ -193,6 +193,18 @@ func _apply_gate_state(open: bool, source: String) -> void:
 
 func _gate_is_open() -> bool:
 	return gate_collision.disabled and gate_body.collision_layer == 0 and gate_body.collision_mask == 0
+
+
+func _gate_is_locked() -> bool:
+	var player_body: PhysicsBody2D = player as PhysicsBody2D
+	var has_gate_exception: bool = player_body != null and player_body.get_collision_exceptions().has(gate_body)
+	return (
+		not gate_collision.disabled
+		and gate_body.collision_layer == 1
+		and gate_body.collision_mask == 1
+		and gate_visual.visible
+		and not has_gate_exception
+	)
 
 
 func _find_player(node: Node) -> Node:
