@@ -54,13 +54,15 @@ func show_exit_locked_message() -> void:
 func try_exit(exit_conditions_validated: bool) -> void:
 	if level_completed:
 		return
-	if not exit_conditions_validated:
-		return
 	if not has_key:
+		print("Salida bloqueada: el jugador intentó salir sin llave. jugador=", global_position)
 		show_exit_locked_message()
 		return
+	if not exit_conditions_validated:
+		print("Salida bloqueada: intento de victoria sin validación de Meta. jugador=", global_position, " has_key=", has_key)
+		return
 	if hud == null or victory_panel == null or victory_title == null or victory_subtitle == null:
-		push_error("VICTORIA no mostrada: falta HUD, VictoryPanel, Title o Subtitle.")
+		push_error("VICTORIA no mostrada: falta HUD, VictoryPanel, Title o Subtitle. jugador=" + str(global_position))
 		return
 
 	level_completed = true
@@ -74,7 +76,8 @@ func try_exit(exit_conditions_validated: bool) -> void:
 	hud.layer = 100
 	victory_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	victory_panel.size = Vector2(520, 200)
-	victory_panel.position = (get_viewport_rect().size - victory_panel.size) * 0.5
+	var viewport_size := get_viewport().get_visible_rect().size
+	victory_panel.position = (viewport_size - victory_panel.size) * 0.5
 	victory_panel.scale = Vector2(0.82, 0.82)
 	victory_panel.z_index = 100
 	victory_panel.modulate = Color(1, 1, 1, 1)
@@ -87,10 +90,12 @@ func try_exit(exit_conditions_validated: bool) -> void:
 	victory_subtitle.visible = true
 	victory_subtitle.show()
 	message_panel.visible = false
+
+	# Diagnóstico defensivo por si la ruta/visibilidad del cartel falla.
 	if not hud.visible or not victory_panel.visible or not victory_title.visible or not victory_subtitle.visible:
-		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto.")
+		push_error("VICTORIA no mostrada: el HUD o uno de sus controles sigue oculto. hud=%s panel=%s title=%s subtitle=%s jugador=%s" % [str(hud.visible), str(victory_panel.visible), str(victory_title.visible), str(victory_subtitle.visible), str(global_position)])
 		return
-	print("Salida: cartel final de victoria mostrado.")
+	print("Salida: cartel final de victoria mostrado. jugador=", global_position)
 
 	var entrance_tween := create_tween()
 	entrance_tween.tween_property(victory_panel, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

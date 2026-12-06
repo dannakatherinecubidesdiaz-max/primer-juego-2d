@@ -118,7 +118,7 @@ size = Vector2(252, 18)
 size = Vector2(234.75, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_meta_salida"]
-size = Vector2(220, 14)
+size = Vector2(240, 56)
 
 [node name="Nivel 1" type="Node2D" unique_id=1581295352]
 script = ExtResource("3_dungeon_visuals")
