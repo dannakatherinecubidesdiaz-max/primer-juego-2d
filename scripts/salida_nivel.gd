@@ -10,6 +10,7 @@
 
 var gate_open_logged: bool = false
 var meta_entry_logged: bool = false
+var locked_log_cooldown: bool = false
 var last_player_position: Vector2 = Vector2.ZERO
 
 
@@ -26,7 +27,6 @@ func _ready() -> void:
 	goal_detector.monitoring = true
 	goal_detector.monitorable = false
 	goal_detector.collision_mask = 1
-
 	gate_collision.one_way_collision = false
 
 	if not gate_detector.body_entered.is_connected(_on_gate_body_entered):
@@ -34,6 +34,7 @@ func _ready() -> void:
 	if not goal_detector.body_entered.is_connected(_on_goal_body_entered):
 		goal_detector.body_entered.connect(_on_goal_body_entered)
 
+	# Estado inicial estricto: sin llave = cerrada; con llave = abierta.
 	_apply_gate_state(player.get("has_key") == true)
 
 	if not player.has_signal("key_collected"):
@@ -52,10 +53,14 @@ func _physics_process(_delta: float) -> void:
 	last_player_position = current_position
 
 	var has_key: bool = player.get("has_key") == true
-	if has_key and not _gate_is_open():
-		_apply_gate_state(true)
 
-	if not has_key:
+	# Solo se abre con llave. Sin llave, se fuerza cerrada y nunca se permite ganar.
+	if has_key:
+		if not _gate_is_open():
+			_apply_gate_state(true)
+	else:
+		if _gate_is_open():
+			_apply_gate_state(false)
 		return
 
 	if _is_player_at_meta(previous_position, current_position):
@@ -68,24 +73,44 @@ func _on_gate_body_entered(body: Node2D) -> void:
 	if player.get("has_key") == true:
 		_apply_gate_state(true)
 		return
+	_warn_locked_exit("Puerta")
+
+
+func _on_goal_body_entered(body: Node2D) -> void:
+	if body != player:
+		return
+	if player.get("has_key") != true:
+		_warn_locked_exit("Meta")
+		return
+	_trigger_victory()
+
+
+func _warn_locked_exit(source: String) -> void:
+	# Sin llave NO se puede salir ni ganar.
+	if player == null or player.get("has_key") == true or player.get("level_completed") == true:
+		return
+	if not locked_log_cooldown:
+		print("Salida bloqueada: intento de salir sin llave (%s)." % source)
+		locked_log_cooldown = true
+		call_deferred("_reset_locked_log_cooldown")
 	if player.has_method("show_exit_locked_message"):
 		player.call("show_exit_locked_message")
 
 
-func _on_goal_body_entered(body: Node2D) -> void:
-	if body != player or player.get("has_key") != true:
-		return
-	_trigger_victory()
+func _reset_locked_log_cooldown() -> void:
+	locked_log_cooldown = false
 
 
 func _trigger_victory() -> void:
 	if player == null or player.get("level_completed") == true:
 		return
 	if player.get("has_key") != true:
+		_warn_locked_exit("Meta")
 		return
 	if not meta_entry_logged:
 		print("Salida: jugador con llave entró en Meta.")
 		meta_entry_logged = true
+	# Validación confirmada (tiene llave y llegó a Meta): ejecutar victoria.
 	player.call("try_exit", true)
 
 
@@ -115,7 +140,6 @@ func _segment_crosses_meta(from_position: Vector2, to_position: Vector2) -> bool
 	var min_y := minf(from_position.y, to_position.y)
 	var max_y := maxf(from_position.y, to_position.y)
 	if max_y < goal_top or min_y > goal_bottom:
-		# También acepta si el segmento cruza la línea central.
 		var center_y := goal_collision.global_position.y
 		if (from_position.y < center_y and to_position.y < center_y) or (from_position.y > center_y and to_position.y > center_y):
 			return false
@@ -131,22 +155,31 @@ func _unlock_exit() -> void:
 	if player == null or player.get("has_key") != true:
 		return
 	_apply_gate_state(true)
+	# Si por cualquier motivo ya está en Meta al abrir, completar de inmediato.
+	if _is_player_at_meta(last_player_position, player.global_position):
+		_trigger_victory()
 
 
 func _apply_gate_state(open: bool) -> void:
+	# Sin llave: puerta cerrada/bloqueando. Con llave: puerta abierta.
 	gate_visual.visible = not open
 	gate_collision.set_deferred("disabled", open)
 	gate_body.set_deferred("collision_layer", 0 if open else 1)
 	gate_body.set_deferred("collision_mask", 0 if open else 1)
-	if open:
-		var player_body := player as PhysicsBody2D
-		if player_body != null and is_instance_valid(gate_body):
-			# Excepción segura para evitar bloqueo residual por el solver de física.
+
+	var player_body := player as PhysicsBody2D
+	if player_body != null and is_instance_valid(gate_body):
+		if open:
+			# Excepción segura para evitar bloqueo residual del solver de física (no crea colisiones nuevas).
 			if not player_body.get_collision_exceptions().has(gate_body):
 				player_body.add_collision_exception_with(gate_body)
-		if not gate_open_logged:
-			print("Salida: puerta abierta con llave (Puerta desactivada, sin bloqueo físico).")
-			gate_open_logged = true
+		else:
+			if player_body.get_collision_exceptions().has(gate_body):
+				player_body.remove_collision_exception_with(gate_body)
+
+	if open and not gate_open_logged:
+		print("Salida: puerta abierta con llave (Puerta desactivada, sin bloqueo físico).")
+		gate_open_logged = true
 
 
 func _gate_is_open() -> bool:
