@@ -96,7 +96,7 @@ func _on_goal_body_entered(body: Node2D) -> void:
 	_trigger_victory("entrada_Area2D_Meta")
 
 
-func _warn_locked_exit(source: String) -> void:
+func _warn_locked_exit(_source: String) -> void:
 	# Sin llave NO se puede salir ni ganar bajo ninguna circunstancia.
 	if player == null or player.get("has_key") == true or player.get("level_completed") == true or victory_triggered:
 		return
