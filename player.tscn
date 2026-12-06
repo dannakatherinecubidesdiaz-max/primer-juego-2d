@@ -7,37 +7,35 @@ size = Vector2(32, 32)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_HUD"]
 bg_color = Color(0.045, 0.055, 0.07, 0.97)
-border_color = Color(0.9, 0.75, 0.35, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
+border_color = Color(0.9, 0.75, 0.35, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Victory"]
+content_margin_left = 26.0
+content_margin_top = 20.0
+content_margin_right = 26.0
+content_margin_bottom = 20.0
 bg_color = Color(0.035, 0.055, 0.09, 0.98)
-border_color = Color(1, 0.76, 0.22, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
+border_color = Color(1, 0.76, 0.22, 1)
 corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_size = 12
-content_margin_left = 26.0
-content_margin_top = 20.0
-content_margin_right = 26.0
-content_margin_bottom = 20.0
 
 [node name="Player" type="CharacterBody2D" unique_id=2096597377]
-collision_layer = 1
-collision_mask = 1
 script = ExtResource("1_4flbx")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1150195591]
@@ -50,12 +48,12 @@ color = Color(0.24, 0.68, 0.74, 1)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1812596472]
 shape = SubResource("RectangleShape2D_uj04i")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1841892695]
 layer = 100
 
-[node name="MessagePanel" type="PanelContainer" parent="HUD"]
+[node name="MessagePanel" type="PanelContainer" parent="HUD" unique_id=460118988]
 visible = false
-anchors_preset = 10
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -240.0
@@ -65,22 +63,23 @@ offset_bottom = 92.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_HUD")
 
-[node name="Message" type="Label" parent="HUD/MessagePanel"]
+[node name="Message" type="Label" parent="HUD/MessagePanel" unique_id=1143757173]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.03, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 24
-text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MessageTimer" type="Timer" parent="HUD"]
-one_shot = true
+[node name="MessageTimer" type="Timer" parent="HUD" unique_id=544741696]
 wait_time = 3.0
+one_shot = true
 
-[node name="VictoryPanel" type="PanelContainer" parent="HUD"]
+[node name="VictoryPanel" type="PanelContainer" parent="HUD" unique_id=1780177531]
 visible = false
+z_index = 100
+custom_minimum_size = Vector2(520, 200)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -92,20 +91,15 @@ offset_right = 260.0
 offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
-custom_minimum_size = Vector2(520, 200)
 pivot_offset = Vector2(260, 100)
-z_index = 100
-modulate = Color(1, 1, 1, 1)
 theme_override_styles/panel = SubResource("StyleBoxFlat_Victory")
 
-[node name="Content" type="VBoxContainer" parent="HUD/VictoryPanel"]
+[node name="Content" type="VBoxContainer" parent="HUD/VictoryPanel" unique_id=894316647]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="HUD/VictoryPanel/Content"]
-visible = true
+[node name="Title" type="Label" parent="HUD/VictoryPanel/Content" unique_id=587920135]
 layout_mode = 2
-modulate = Color(1, 1, 1, 1)
 theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.03, 1)
 theme_override_constants/outline_size = 5
@@ -114,10 +108,8 @@ text = "¡VICTORIA!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Subtitle" type="Label" parent="HUD/VictoryPanel/Content"]
-visible = true
+[node name="Subtitle" type="Label" parent="HUD/VictoryPanel/Content" unique_id=2139763066]
 layout_mode = 2
-modulate = Color(1, 1, 1, 1)
 theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.025, 0.03, 1)
 theme_override_constants/outline_size = 3
