@@ -46,7 +46,7 @@ size = Vector2(23.25, 368)
 size = Vector2(18, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cierre_derecho"]
-size = Vector2(22.5, 41)
+size = Vector2(22.5, 128.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qkdwe"]
 size = Vector2(23.25, 199.6875)
@@ -126,10 +126,10 @@ script = ExtResource("3_dungeon_visuals")
 [node name="PisoDeLosas" type="ColorRect" parent="." unique_id=115050469]
 z_index = -100
 material = SubResource("ShaderMaterial_stone_floor")
-offset_left = -27.0
-offset_top = -8.0
-offset_right = 1101.0
-offset_bottom = 912.0
+offset_left = -29.0
+offset_top = 3.0
+offset_right = 1104.0
+offset_bottom = 916.0
 mouse_filter = 2
 
 [node name="Ambiente" type="CanvasModulate" parent="." unique_id=690689436]
@@ -270,14 +270,14 @@ offset_bottom = 386.5
 [node name="Muros34" type="StaticBody2D" parent="." unique_id=573181059]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Muros34" unique_id=1083240900]
-position = Vector2(1050.25, 495.5)
+position = Vector2(462, 759.75)
 shape = SubResource("RectangleShape2D_cierre_derecho")
 
 [node name="ColorRect" type="ColorRect" parent="Muros34" unique_id=2068356190]
-offset_left = 1038.0
-offset_top = 474.0
-offset_right = 1062.0
-offset_bottom = 523.0
+offset_left = 451.0
+offset_top = 695.0
+offset_right = 475.0
+offset_bottom = 827.0
 
 [node name="Muros9" type="StaticBody2D" parent="." unique_id=1748778548]
 
@@ -578,9 +578,9 @@ shape = SubResource("RectangleShape2D_puerta_salida")
 
 [node name="ColorRect" type="ColorRect" parent="Salida/Puerta" unique_id=1102713689]
 offset_left = -126.0
-offset_top = -9.0
+offset_top = 12.0
 offset_right = 126.0
-offset_bottom = 9.0
+offset_bottom = 30.0
 color = Color(0.22, 0.18, 0.14, 1)
 
 [node name="DetectorBloqueo" type="Area2D" parent="Salida" unique_id=1310736314]
@@ -588,6 +588,7 @@ position = Vector2(917, 800)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/DetectorBloqueo" unique_id=1863946351]
+position = Vector2(0, -27)
 shape = SubResource("RectangleShape2D_detector_salida")
 
 [node name="Meta" type="Area2D" parent="Salida" unique_id=1947393863]
@@ -595,5 +596,4 @@ position = Vector2(917, 844)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Salida/Meta" unique_id=1587316128]
-position = Vector2(3, -20)
 shape = SubResource("RectangleShape2D_meta_salida")
